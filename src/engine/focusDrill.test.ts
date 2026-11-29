@@ -48,9 +48,25 @@ describe('focusDrillItems', () => {
       mkItem('天天', 'tian1 tian1', 'tin1 tin1'),
       mkItem('马', 'ma3', 'maa5'),
     ];
-    const out = focusDrillItems(items, 'pinyin', sel({ tones: ['1'] }), 1, 10, () => 0.5);
-    expect(out.map((i) => i.text).sort()).toEqual(['天', '天天']);
-    expect(focusDrillItems(items, 'pinyin', sel({ initials: ['t', 'r'] }), 1, 10, () => 0.5)).toHaveLength(3);
-    expect(focusDrillItems(items, 'pinyin', sel({ tones: ['1', '2'] }), 1, 2, () => 0.5)).toHaveLength(2);
+    const out = focusDrillItems(items, 'pinyin', sel({ tones: ['2'] }), 1, 10, () => 0.5);
+    // strict first (人), then top-up with items containing a tone-2 char (中国)
+    expect(out.strict).toBe(1);
+    expect(out.items.map((i) => i.text)).toEqual(['人', '中国']);
+    expect(focusDrillItems(items, 'pinyin', sel({ tones: ['1', '2'] }), 1, 2, () => 0.5)).toEqual(
+      expect.objectContaining({ strict: 2 }),
+    );
+  });
+  it('includes rare single chars that fully match (粵 oe only appears in rare 鋸)', () => {
+    const items = [mkItem('鋸', 'ju4', 'goe3', { level: 3 }), mkItem('鋸齒', 'ju4 chi3', 'goe3 ci2'), mkItem('天', 'tian1', 'tin1')];
+    const out = focusDrillItems(items, 'jyutping', sel({ finals: ['oe'] }), 1, 20, () => 0.5);
+    expect(out.strict).toBe(1);
+    expect(out.items.map((i) => i.text)).toEqual(['鋸', '鋸齒']);
+  });
+  it('returns nothing when no character anywhere matches', () => {
+    expect(focusDrillItems(items0(), 'pinyin', sel({ finals: ['iong'] }), 1, 20).items).toEqual([]);
   });
 });
+
+function items0() {
+  return [mkItem('天', 'tian1', 'tin1')];
+}

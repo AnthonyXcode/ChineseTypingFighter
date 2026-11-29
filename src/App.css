@@ -1808,3 +1808,7 @@ html.kb-open body {
 .focus-bar .row-btns {
   margin-top: 0;
 }
+button.roman-cell:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

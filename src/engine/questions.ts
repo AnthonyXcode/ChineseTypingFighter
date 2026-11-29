@@ -126,29 +126,62 @@ export function focusIsEmpty(f: FocusSelection): boolean {
   return !f.initials.length && !f.finals.length && !f.tones.length;
 }
 
+function syllableMatches(reading: string, system: RomanSystem, focus: FocusSelection): boolean {
+  const p = chartParts(reading, system);
+  return (
+    (!focus.initials.length || focus.initials.includes(p.initial)) &&
+    (!focus.finals.length || focus.finals.includes(p.final)) &&
+    (!focus.tones.length || focus.tones.includes(p.tone))
+  );
+}
+
 /** Item matches when EVERY character fits each non-empty category of the selection. */
 export function itemMatchesFocus(item: Item, system: RomanSystem, focus: FocusSelection): boolean {
   if (focusIsEmpty(focus) || !hasReading(item, system)) return false;
-  const ini = new Set(focus.initials);
-  const fin = new Set(focus.finals);
-  const ton = new Set(focus.tones);
-  return item.syllables.every((s) => {
-    const p = chartParts(s[system], system);
-    return (!ini.size || ini.has(p.initial)) && (!fin.size || fin.has(p.final)) && (!ton.size || ton.has(p.tone));
-  });
+  return item.syllables.every((s) => syllableMatches(s[system], system, focus));
 }
 
-/** Items for a focused drill: every character carries the chosen initials / finals / tones. */
+/** Item has AT LEAST ONE character that fits the selection. */
+export function itemTouchesFocus(item: Item, system: RomanSystem, focus: FocusSelection): boolean {
+  if (focusIsEmpty(focus) || !hasReading(item, system)) return false;
+  return item.syllables.some((s) => syllableMatches(s[system], system, focus));
+}
+
+export interface FocusDrill {
+  items: Item[];
+  /** the first `strict` items match on every character; the rest only on some */
+  strict: number;
+}
+
+/**
+ * Items for a focused drill, filled in tiers up to `count`:
+ * 1. every character matches (normal pool, level-ordered),
+ * 2. rare single chars that match (normally left out of rounds) — some cards (粵 oe) only occur there,
+ * 3. top-up with items where at least one character matches, so rare cards still get a round.
+ */
 export function focusDrillItems(
   items: Item[],
   system: RomanSystem,
   focus: FocusSelection,
   level: Level,
   count: number,
-  rng?: () => number,
-): Item[] {
-  const pool = items.filter((it) => itemMatchesFocus(it, system, focus));
-  return buildQuestions(pool, { mode: 'learn', level, system, count, rng }).map((q) => q.item);
+  rng: () => number = Math.random,
+): FocusDrill {
+  const strictAll = items.filter((it) => itemMatchesFocus(it, system, focus));
+  const chosen = buildQuestions(strictAll, { mode: 'learn', level, system, count, rng }).map((q) => q.item);
+  const ids = new Set(chosen.map((i) => i.id));
+  for (const it of weightedShuffle(strictAll.filter((it) => !ids.has(it.id)), level, rng)) {
+    if (chosen.length >= count) break;
+    chosen.push(it);
+    ids.add(it.id);
+  }
+  const strict = chosen.length;
+  if (chosen.length < count) {
+    const partial = items.filter((it) => !ids.has(it.id) && itemTouchesFocus(it, system, focus));
+    const more = buildQuestions(partial, { mode: 'learn', level, system, count: count - chosen.length, rng });
+    chosen.push(...more.map((q) => q.item));
+  }
+  return { items: chosen, strict };
 }
 
 // ---------- building ----------

@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScreenHeader, Seg } from '../components/Common';
 import { ToneColored } from '../components/ToneColored';
 import { TtsButton } from '../components/TtsButton';
 import { useApp } from '../store';
-import { focusIsEmpty } from '../../engine';
+import { chartParts, focusIsEmpty } from '../../engine';
 import { focusLabel } from '../util';
 
 type Tab = 'pinyin' | 'jyutping';
@@ -78,6 +78,21 @@ export function Charts() {
   const setFocus = useApp((s) => s.setFocus);
   const startFocusDrill = useApp((s) => s.startFocusDrill);
   const dataReady = useApp((s) => !s.loading && !s.error);
+  const items = useApp((s) => s.items);
+  // initials / finals that occur somewhere in the word list (cards outside it cannot be drilled)
+  const present = useMemo(() => {
+    const ini = new Set<string>();
+    const fin = new Set<string>();
+    for (const it of items)
+      for (const syl of it.syllables) {
+        if (!syl[tab]) continue;
+        const p = chartParts(syl[tab], tab);
+        ini.add(p.initial);
+        fin.add(p.final);
+      }
+    return { ini, fin };
+  }, [items, tab]);
+  const known = items.length > 0;
   const toggle = (cat: Cat, key: string) => {
     const cur = focus[cat];
     setFocus(tab, { ...focus, [cat]: cur.includes(key) ? cur.filter((x) => x !== key) : [...cur, key] });
@@ -131,8 +146,22 @@ export function Charts() {
           <p className="muted small">粵拼以數字 1–6 標調；入聲（-p -t -k 結尾）讀 1、3、6 調。</p>
         )}
       </section>
-      <RomanTable title="聲母" rows={initials} system={tab} selected={focus.initials} onToggle={(k) => toggle('initials', k)} />
-      <RomanTable title="韻母" rows={finals} system={tab} selected={focus.finals} onToggle={(k) => toggle('finals', k)} />
+      <RomanTable
+        title="聲母"
+        rows={initials}
+        system={tab}
+        selected={focus.initials}
+        missing={(k) => known && !present.ini.has(k)}
+        onToggle={(k) => toggle('initials', k)}
+      />
+      <RomanTable
+        title="韻母"
+        rows={finals}
+        system={tab}
+        selected={focus.finals}
+        missing={(k) => known && !present.fin.has(k)}
+        onToggle={(k) => toggle('finals', k)}
+      />
       <section className="panel paper focus-bar" aria-label="練習所選">
         <div className="focus-summary">
           <strong>已選</strong>
@@ -166,12 +195,14 @@ function RomanTable({
   rows,
   system,
   selected,
+  missing,
   onToggle,
 }: {
   title: string;
   rows: [string, string, string][];
   system: Tab;
   selected: string[];
+  missing: (key: string) => boolean;
   onToggle: (key: string) => void;
 }) {
   return (
@@ -181,13 +212,16 @@ function RomanTable({
         {rows.map(([r, ch, rom]) => {
           const key = cardKey(r);
           const on = selected.includes(key);
+          const none = missing(key) && !on; // still allow un-selecting an old pick
           return (
             <li key={r + rom}>
               <button
                 type="button"
                 className={`roman-cell ${on ? 'focus' : ''}`}
                 aria-pressed={on}
-                aria-label={`${title} ${r}`}
+                aria-label={`${title} ${r}${none ? '（字庫沒有，不能練習）' : ''}`}
+                title={none ? '字庫裏沒有這個音的字，不能選來練習' : undefined}
+                disabled={none}
                 onClick={() => onToggle(key)}
               >
                 <span className="roman-key">{r}</span>

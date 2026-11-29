@@ -21,6 +21,7 @@ export {
   makeQuestion,
   resetDataCache,
   itemMatchesFocus,
+  itemTouchesFocus,
   focusDrillItems,
   focusIsEmpty,
 } from './questions';
@@ -45,7 +46,7 @@ export {
   saveFocus,
 } from './storage';
 export type { Progress, FocusCards, FocusState } from './storage';
-export type { FocusSelection } from './questions';
+export type { FocusSelection, FocusDrill } from './questions';
 export {
   PINYIN_SYLLABLES,
   JYUTPING_SYLLABLES,

@@ -17,7 +17,7 @@ type Phase =
   | { k: 'chapters' }
   | { k: 'lessons'; ch: number }
   | { k: 'study'; ch: number; lesson: number; items: Item[] }
-  | { k: 'quiz'; ch?: number; lesson?: number; items: Item[] }
+  | { k: 'quiz'; ch?: number; lesson?: number; items: Item[]; strict?: number }
   | { k: 'summary'; ch?: number; lesson?: number; total: number; wrong: Item[] };
 
 function lessonsOf(items: Item[], ch: number, level: Level): Item[][] {
@@ -35,7 +35,7 @@ export function Learn({ review = false, focusDrill = false }: { review?: boolean
   const drillFocus = focus[focusDrillSystem];
   const newFocusDrill = (): Phase => ({
     k: 'quiz',
-    items: focusDrillItems(items, focusDrillSystem, drillFocus, settings.level, FOCUS_DRILL_SIZE),
+    ...focusDrillItems(items, focusDrillSystem, drillFocus, settings.level, FOCUS_DRILL_SIZE),
   });
   // the focus drill practises only the system whose chart the cards were picked on
   const system: PracticeSystem = focusDrill ? focusDrillSystem : settings.system;
@@ -159,7 +159,7 @@ export function Learn({ review = false, focusDrill = false }: { review?: boolean
       {phase.k === 'quiz' &&
         (phase.items.length === 0 ? (
           <section className="panel paper center">
-            <p>{focusDrill ? `找不到每個字都符合「${drillLabel}」的字詞，試多選幾張卡。` : '今日沒有需要複習的字詞。'}</p>
+            <p>{focusDrill ? `字庫裏沒有含「${drillLabel}」的字詞，請選其他卡。` : '今日沒有需要複習的字詞。'}</p>
             <button type="button" className="btn btn-primary" onClick={backToList}>
               {focusDrill ? '返回拼音表' : '返回主頁'}
             </button>
@@ -168,7 +168,9 @@ export function Learn({ review = false, focusDrill = false }: { review?: boolean
           <>
             <div className="phase-banner" role="status">
               {focusDrill
-                ? `每個字都符合：${drillLabel}（${phase.items.length} 個字詞）`
+                ? phase.strict !== undefined && phase.strict < phase.items.length
+                  ? `${drillLabel}：${phase.strict} 個字詞每個字都符合，另 ${phase.items.length - phase.strict} 個至少有一個字符合`
+                  : `每個字都符合：${drillLabel}（${phase.items.length} 個字詞）`
                 : review
                   ? `複習 ${phase.items.length} 個字詞`
                   : '自己試：答案已隱藏'}
