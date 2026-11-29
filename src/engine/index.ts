@@ -3,6 +3,7 @@
 export {
   normalizeInput,
   checkAnswer,
+  checkReadings,
   toDiacritic,
   splitSyllable,
   toneOf,

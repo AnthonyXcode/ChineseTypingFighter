@@ -14,9 +14,10 @@ interface Props {
   label?: string;
   status?: 'ok' | 'bad' | null;
   autoFocus?: boolean;
+  placeholder?: string;
 }
 
-export function AnswerInput({ value, onChange, onSubmit, system, onHint, onEscape, disabled, locked = false, label, status, autoFocus = true }: Props) {
+export function AnswerInput({ value, onChange, onSubmit, system, onHint, onEscape, disabled, locked = false, label, status, autoFocus = true, placeholder: placeholderProp }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (autoFocus && !disabled) ref.current?.focus();
@@ -35,7 +36,7 @@ export function AnswerInput({ value, onChange, onSubmit, system, onHint, onEscap
     return () => window.removeEventListener('keydown', h);
   }, [onEscape, disabled]);
 
-  const placeholder = system === 'pinyin' ? '例：zhong1guo2' : '例：gwong2dung1';
+  const placeholder = placeholderProp ?? (system === 'pinyin' ? '例：zhong1guo2' : '例：gwong2dung1');
   const lbl = label ?? (system === 'pinyin' ? '輸入拼音（數字標調）' : '輸入粵拼（聲調 1–6）');
   return (
     <div className={`answer-input ${status ?? ''} ${locked ? 'locked' : ''}`}>
