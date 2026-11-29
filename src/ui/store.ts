@@ -1,11 +1,14 @@
 import { create } from 'zustand';
 import type { Item } from '../types/data';
-import type { Settings, SrsState } from '../types/engine';
+import type { RomanSystem, Settings, SrsState } from '../types/engine';
+import type { FocusTones } from '../engine';
 import {
   loadData,
+  loadFocusTones,
   loadProgress,
   loadSettings,
   loadSrs,
+  saveFocusTones,
   saveProgress,
   saveSettings,
   saveSrs,
@@ -19,7 +22,8 @@ export type Screen =
   | 'test'
   | 'challenge'
   | 'leaderboard'
-  | 'charts';
+  | 'charts'
+  | 'toneDrill';
 
 export interface Progress {
   unlockedStage: number;
@@ -34,6 +38,12 @@ interface AppState {
   error: string | null;
   srs: SrsState;
   progress: Progress;
+  /** tones highlighted on the charts screen (per system) */
+  focusTones: FocusTones;
+  /** system whose highlighted tones the tone drill practises */
+  toneDrillSystem: RomanSystem;
+  setFocusTones: (system: RomanSystem, tones: string[]) => void;
+  startToneDrill: (system: RomanSystem) => void;
   go: (s: Screen) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   init: () => Promise<void>;
@@ -49,6 +59,17 @@ export const useApp = create<AppState>((set, get) => ({
   error: null,
   srs: loadSrs(),
   progress: loadProgress(),
+  focusTones: loadFocusTones(),
+  toneDrillSystem: 'pinyin',
+  setFocusTones: (system, tones) => {
+    const focusTones = { ...get().focusTones, [system]: [...tones].sort() };
+    saveFocusTones(focusTones);
+    set({ focusTones });
+  },
+  startToneDrill: (system) => {
+    set({ toneDrillSystem: system });
+    get().go('toneDrill');
+  },
   go: (screen) => {
     set({ screen });
     window.scrollTo?.(0, 0);

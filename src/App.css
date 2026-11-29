@@ -1050,6 +1050,48 @@ kbd {
   padding: 8px 10px;
   background: var(--paper);
 }
+.tone-card.focus {
+  border: 2px solid var(--gold);
+  padding: 7px 9px;
+  background: color-mix(in srgb, var(--gold) 14%, var(--paper));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+.tone-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.tone-toggle:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.tone-mark {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.tone-drill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tone-drill-bar > span {
+  margin-right: auto;
+}
 .tone-num {
   font-size: 1.8rem;
   font-weight: 900;

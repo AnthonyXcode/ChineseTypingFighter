@@ -2,6 +2,7 @@
 
 import type { DataFile, Item, Level } from '../types/data';
 import type { Question, QuestionOptions, RomanSystem } from '../types/engine';
+import { toneOf } from './romanization';
 import { dueIds } from './srs';
 
 // ---------- loading ----------
@@ -112,6 +113,33 @@ function hasReading(item: Item, sys: RomanSystem): boolean {
 
 export function makeQuestion(item: Item, system: RomanSystem, timeLimitMs: number | null): Question {
   return { item, system, answer: item.syllables.map((s) => s[system].trim()).join(' '), timeLimitMs };
+}
+
+/** Tone digit of a syllable reading in `system` ("" when jyutping has none). */
+function syllableTone(reading: string, system: RomanSystem): string {
+  if (system === 'pinyin') return toneOf(reading);
+  const m = /([1-6])$/.exec(reading.trim());
+  return m ? m[1] : '';
+}
+
+/** True when every character of the item is read in one of `tones` (in `system`). */
+export function itemHasOnlyTones(item: Item, system: RomanSystem, tones: readonly string[]): boolean {
+  if (!tones.length || !hasReading(item, system)) return false;
+  const set = new Set(tones);
+  return item.syllables.every((s) => set.has(syllableTone(s[system], system)));
+}
+
+/** Items for a focused tone drill: every character carries one of the chosen tones. */
+export function toneDrillItems(
+  items: Item[],
+  system: RomanSystem,
+  tones: readonly string[],
+  level: Level,
+  count: number,
+  rng?: () => number,
+): Item[] {
+  const pool = items.filter((it) => itemHasOnlyTones(it, system, tones));
+  return buildQuestions(pool, { mode: 'learn', level, system, count, rng }).map((q) => q.item);
 }
 
 // ---------- building ----------

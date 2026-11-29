@@ -19,6 +19,8 @@ export {
   timeLimitFor,
   makeQuestion,
   resetDataCache,
+  itemHasOnlyTones,
+  toneDrillItems,
 } from './questions';
 export { LEVEL_MULTIPLIER, scoreAnswer, gradeFor, analyzeTest, comboMultiplierFor } from './scoring';
 export { reviewCard, dueIds, BOX_INTERVAL_DAYS, DAY_MS } from './srs';
@@ -37,8 +39,10 @@ export {
   saveProgress,
   loadRecent,
   addRecent,
+  loadFocusTones,
+  saveFocusTones,
 } from './storage';
-export type { Progress } from './storage';
+export type { Progress, FocusTones } from './storage';
 export {
   PINYIN_SYLLABLES,
   JYUTPING_SYLLABLES,

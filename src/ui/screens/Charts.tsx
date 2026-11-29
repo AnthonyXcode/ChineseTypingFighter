@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScreenHeader, Seg } from '../components/Common';
 import { ToneColored } from '../components/ToneColored';
 import { TtsButton } from '../components/TtsButton';
+import { useApp } from '../store';
 
 type Tab = 'pinyin' | 'jyutping';
 
@@ -50,7 +51,7 @@ const JP_FINALS: [string, string, string][] = [
   ['ot', '喝', 'hot3'], ['ok', '國', 'gwok3'],
   ['oe', '靴', 'hoe1'], ['oeng', '娘', 'noeng4'], ['oek', '腳', 'goek3'], ['eoi', '去', 'heoi3'], ['eon', '春', 'ceon1'], ['eot', '出', 'ceot1'],
   ['u', '姑', 'gu1'], ['ui', '回', 'wui4'], ['un', '門', 'mun4'], ['ung', '雄', 'hung4'], ['ut', '活', 'wut6'], ['uk', '綠', 'luk6'],
-  ['yu', '雨', 'jyu5'], ['yun', '雲', 'wan4'], ['yut', '月', 'jyut6'], ['m', '唔', 'm4'], ['ng', '五', 'ng5'],
+  ['yu', '雨', 'jyu5'], ['yun', '元', 'jyun4'], ['yut', '月', 'jyut6'], ['m', '唔', 'm4'], ['ng', '五', 'ng5'],
 ];
 const JP_TONES: [string, string, string, string][] = [
   ['1', '陰平 高平 55', '詩', 'si1'],
@@ -66,6 +67,11 @@ export function Charts() {
   const initials = tab === 'pinyin' ? PY_INITIALS : JP_INITIALS;
   const finals = tab === 'pinyin' ? PY_FINALS : JP_FINALS;
   const tones = tab === 'pinyin' ? PY_TONES : JP_TONES;
+  const focus = useApp((s) => s.focusTones[tab]);
+  const setFocusTones = useApp((s) => s.setFocusTones);
+  const startToneDrill = useApp((s) => s.startToneDrill);
+  const dataReady = useApp((s) => !s.loading && !s.error);
+  const toggle = (t: string) => setFocusTones(tab, focus.includes(t) ? focus.filter((x) => x !== t) : [...focus, t]);
   return (
     <main className="screen">
       <ScreenHeader title={tab === 'pinyin' ? '拼音表' : '粵拼表'} />
@@ -82,18 +88,49 @@ export function Charts() {
       </div>
       <section className="panel paper">
         <h2 className="section-title">聲調</h2>
+        <p className="muted small">點選聲調卡標記為重點溫習，再按「練習所選聲調」：每題的每個字都是所選聲調。</p>
         <div className="tone-grid">
-          {tones.map(([t, desc, ch, rom]) => (
-            <div key={t} className="tone-card">
-              <div className={`tone-num ${tab === 'pinyin' ? 'py' : 'jp'}-t${t} tone`}>{t}</div>
-              <div className="tone-ex">
-                <span className="ex-char">{ch}</span>
-                <ToneColored text={rom} system={tab} />
-                <TtsButton text={ch} system={tab} />
+          {tones.map(([t, desc, ch, rom]) => {
+            const on = focus.includes(t);
+            return (
+              <div key={t} className={`tone-card ${on ? 'focus' : ''}`}>
+                <button
+                  type="button"
+                  className="tone-toggle"
+                  aria-pressed={on}
+                  aria-label={`第 ${t} 聲 ${desc}${on ? '（重點溫習）' : ''}`}
+                  onClick={() => toggle(t)}
+                >
+                  <span className={`tone-num ${tab === 'pinyin' ? 'py' : 'jp'}-t${t} tone`}>{t}</span>
+                  <span className="tone-mark" aria-hidden="true">{on ? '★ 重點' : '☆'}</span>
+                </button>
+                <div className="tone-ex">
+                  <span className="ex-char">{ch}</span>
+                  <ToneColored text={rom} system={tab} />
+                  <TtsButton text={ch} system={tab} />
+                </div>
+                <div className="muted small">{desc}</div>
               </div>
-              <div className="muted small">{desc}</div>
-            </div>
-          ))}
+            );
+          })}
+        </div>
+        <div className="tone-drill-bar">
+          <span className="muted small" aria-live="polite">
+            {focus.length ? `已選：${focus.join('、')} 聲` : '未選聲調'}
+          </span>
+          {focus.length > 0 && (
+            <button type="button" className="btn btn-ghost" onClick={() => setFocusTones(tab, [])}>
+              清除
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!focus.length || !dataReady}
+            onClick={() => startToneDrill(tab)}
+          >
+            練習所選聲調 →
+          </button>
         </div>
         {tab === 'pinyin' ? (
           <p className="muted small">輸入時以數字標調：zhong1guo2 → zhōng guó；輕聲打 5 或不打；ü 打 v。</p>

@@ -1,6 +1,6 @@
 // localStorage wrapper. Never throws; falls back to defaults.
 
-import type { LeaderboardEntry, Settings, SrsState, TestRecord } from '../types/engine';
+import type { LeaderboardEntry, RomanSystem, Settings, SrsState, TestRecord } from '../types/engine';
 
 export const STORAGE_PREFIX = 'ctf:';
 const KEYS = {
@@ -10,6 +10,7 @@ const KEYS = {
   leaderboard: STORAGE_PREFIX + 'leaderboard',
   progress: STORAGE_PREFIX + 'progress',
   recent: STORAGE_PREFIX + 'recent',
+  focusTones: STORAGE_PREFIX + 'focusTones',
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -114,4 +115,15 @@ export function addRecent(ids: string[]): string[] {
   const next = [...loadRecent().filter((id) => !set.has(id)), ...set].slice(-MAX_RECENT);
   write(KEYS.recent, next);
   return next;
+}
+
+/** Tones the learner highlighted on the charts screen for focused review, per system. */
+export type FocusTones = Record<RomanSystem, string[]>;
+export function loadFocusTones(): FocusTones {
+  const f = read<unknown>(KEYS.focusTones);
+  const pick = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && /^[1-6]$/.test(x)) : []);
+  return isObject(f) ? { pinyin: pick(f.pinyin), jyutping: pick(f.jyutping) } : { pinyin: [], jyutping: [] };
+}
+export function saveFocusTones(f: FocusTones): void {
+  write(KEYS.focusTones, f);
 }
