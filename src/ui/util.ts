@@ -38,6 +38,11 @@ export function answerFor(item: Item, system: RomanSystem): string {
 }
 
 /** Build untimed questions for an explicit list of items (learn / review flows). */
+/** Item has a reading in every system the player practises (some supplementary words are 粵-only). */
+export function readableIn(item: Item, practice: PracticeSystem): boolean {
+  return systemsFor(practice).every((sys) => item.syllables.every((s) => !!s[sys]));
+}
+
 export function questionsFor(items: Item[], practice: PracticeSystem): Question[] {
   const out: Question[] = [];
   for (const item of items) {

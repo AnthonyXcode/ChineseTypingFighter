@@ -78,7 +78,9 @@ export function Charts() {
   const setFocus = useApp((s) => s.setFocus);
   const startFocusDrill = useApp((s) => s.startFocusDrill);
   const dataReady = useApp((s) => !s.loading && !s.error);
-  const items = useApp((s) => s.items);
+  const baseItems = useApp((s) => s.items);
+  const extraItems = useApp((s) => s.extraItems);
+  const items = useMemo(() => [...baseItems, ...extraItems], [baseItems, extraItems]);
   // initials / finals that occur somewhere in the word list (cards outside it cannot be drilled)
   const present = useMemo(() => {
     const ini = new Set<string>();

@@ -14,6 +14,7 @@ export { getHint, HINT_PENALTY } from './hints';
 export { explainAnswer } from './explain';
 export {
   loadData,
+  loadExtra,
   buildQuestions,
   lessonItems,
   itemLevel,

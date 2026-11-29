@@ -7,7 +7,7 @@ import { HanziCard } from '../components/HanziCard';
 import { QuestionPanel, type PanelResult } from '../components/QuestionPanel';
 import { ToneColored } from '../components/ToneColored';
 import { useApp } from '../store';
-import { chapterName, focusLabel, questionsFor, shuffle } from '../util';
+import { chapterName, focusLabel, questionsFor, readableIn, shuffle } from '../util';
 
 const LESSON_SIZE = 20;
 const FOCUS_DRILL_SIZE = 20;
@@ -31,11 +31,11 @@ function lessonsOf(items: Item[], ch: number, level: Level): Item[][] {
 }
 
 export function Learn({ review = false, focusDrill = false }: { review?: boolean; focusDrill?: boolean }) {
-  const { items, srs, setSrs, progress, setProgress, settings, go, focus, focusDrillSystem } = useApp();
+  const { items, extraItems, srs, setSrs, progress, setProgress, settings, go, focus, focusDrillSystem } = useApp();
   const drillFocus = focus[focusDrillSystem];
   const newFocusDrill = (): Phase => ({
     k: 'quiz',
-    ...focusDrillItems(items, focusDrillSystem, drillFocus, settings.level, FOCUS_DRILL_SIZE),
+    ...focusDrillItems([...items, ...extraItems], focusDrillSystem, drillFocus, settings.level, FOCUS_DRILL_SIZE),
   });
   // the focus drill practises only the system whose chart the cards were picked on
   const system: PracticeSystem = focusDrill ? focusDrillSystem : settings.system;
@@ -44,7 +44,7 @@ export function Learn({ review = false, focusDrill = false }: { review?: boolean
     if (focusDrill) return newFocusDrill();
     if (!review) return { k: 'chapters' };
     const due = new Set(dueIds(srs));
-    return { k: 'quiz', items: items.filter((i) => due.has(i.id)).slice(0, 50) };
+    return { k: 'quiz', items: [...items, ...extraItems].filter((i) => due.has(i.id) && readableIn(i, settings.system)).slice(0, 50) };
   });
   const [paused, setPaused] = useState(false);
 

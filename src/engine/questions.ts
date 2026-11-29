@@ -59,6 +59,17 @@ export function loadData(): Promise<Item[]> {
   return cache;
 }
 
+let extraCache: Promise<Item[]> | null = null;
+
+/**
+ * Supplementary words for the charts' focus drill (pipeline/extra.py): common words outside the novel
+ * so rare chart cards still fill a round. Never mixed into learn chapters / test / challenge.
+ */
+export function loadExtra(): Promise<Item[]> {
+  if (!extraCache) extraCache = fetchItems(`${baseUrl()}data/extra.json`).catch(() => []);
+  return extraCache;
+}
+
 // ---------- level classification ----------
 
 /** Level an item belongs to by kind/length (PLAN §3); falls back to item.level. */

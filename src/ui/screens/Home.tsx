@@ -3,11 +3,13 @@ import type { Level } from '../../types/data';
 import type { PracticeSystem } from '../../types/engine';
 import { Seg, Toggle } from '../components/Common';
 import { useApp } from '../store';
-import { LEVEL_NAME, LEVEL_RULE } from '../util';
+import { LEVEL_NAME, LEVEL_RULE, readableIn } from '../util';
 
 export function Home() {
-  const { settings, updateSettings, go, srs, items, loading, error, init } = useApp();
-  const due = dueIds(srs).filter((id) => items.some((i) => i.id === id)).length;
+  const { settings, updateSettings, go, srs, items, extraItems, loading, error, init } = useApp();
+  const due = dueIds(srs).filter(
+    (id) => items.some((i) => i.id === id) || extraItems.some((i) => i.id === id && readableIn(i, settings.system)),
+  ).length;
 
   return (
     <main className="home">

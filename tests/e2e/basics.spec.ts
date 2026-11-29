@@ -12,7 +12,8 @@ test('home loads real data without error state', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByText('載入字詞中')).toHaveCount(0);
   for (const name of [/學習模式/, /測試模式/, /挑戰模式/]) await expect(page.getByRole('button', { name })).toBeEnabled();
-  expect(dataReqs.sort()).toEqual(['200 /data/chars.json', '200 /data/phrases.json', '200 /data/words.json']);
+  await expect.poll(() => dataReqs.length).toBe(4); // extra.json (focus-drill words) loads after the main three
+  expect(dataReqs.sort()).toEqual(['200 /data/chars.json', '200 /data/extra.json', '200 /data/phrases.json', '200 /data/words.json']);
   expect(ITEMS.length).toBeGreaterThan(4000);
   // lesson list for chapter 1 is built from real data
   await page.getByRole('button', { name: /學習模式/ }).click();

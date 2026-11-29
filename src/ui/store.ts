@@ -4,6 +4,7 @@ import type { RomanSystem, Settings, SrsState } from '../types/engine';
 import type { FocusCards, FocusState } from '../engine';
 import {
   loadData,
+  loadExtra,
   loadFocus,
   loadProgress,
   loadSettings,
@@ -34,6 +35,8 @@ interface AppState {
   screen: Screen;
   settings: Settings;
   items: Item[];
+  /** supplementary words used only by the charts focus drill (and 複習 of those words) */
+  extraItems: Item[];
   loading: boolean;
   error: string | null;
   srs: SrsState;
@@ -55,6 +58,7 @@ export const useApp = create<AppState>((set, get) => ({
   screen: 'home',
   settings: loadSettings(),
   items: [],
+  extraItems: [],
   loading: true,
   error: null,
   srs: loadSrs(),
@@ -85,6 +89,7 @@ export const useApp = create<AppState>((set, get) => ({
       const items = await loadData();
       if (!items.length) throw new Error('沒有字詞資料');
       set({ items, loading: false });
+      void loadExtra().then((extraItems) => set({ extraItems }));
     } catch (e) {
       set({ loading: false, error: e instanceof Error ? e.message : String(e) });
     }
