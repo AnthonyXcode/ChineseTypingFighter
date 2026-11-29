@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ScreenHeader, Seg } from '../components/Common';
 import { ToneColored } from '../components/ToneColored';
 import { TtsButton } from '../components/TtsButton';
-import { ListenDrill, type DrillItem } from '../components/ListenDrill';
 
 type Tab = 'pinyin' | 'jyutping';
 
@@ -51,7 +50,7 @@ const JP_FINALS: [string, string, string][] = [
   ['ot', '喝', 'hot3'], ['ok', '國', 'gwok3'],
   ['oe', '靴', 'hoe1'], ['oeng', '娘', 'noeng4'], ['oek', '腳', 'goek3'], ['eoi', '去', 'heoi3'], ['eon', '春', 'ceon1'], ['eot', '出', 'ceot1'],
   ['u', '姑', 'gu1'], ['ui', '回', 'wui4'], ['un', '門', 'mun4'], ['ung', '雄', 'hung4'], ['ut', '活', 'wut6'], ['uk', '綠', 'luk6'],
-  ['yu', '雨', 'jyu5'], ['yun', '元', 'jyun4'], ['yut', '月', 'jyut6'], ['m', '唔', 'm4'], ['ng', '五', 'ng5'],
+  ['yu', '雨', 'jyu5'], ['yun', '雲', 'wan4'], ['yut', '月', 'jyut6'], ['m', '唔', 'm4'], ['ng', '五', 'ng5'],
 ];
 const JP_TONES: [string, string, string, string][] = [
   ['1', '陰平 高平 55', '詩', 'si1'],
@@ -104,20 +103,9 @@ export function Charts() {
       </section>
       <RomanTable title="聲母" rows={initials} system={tab} />
       <RomanTable title="韻母" rows={finals} system={tab} />
-      <ListenDrill
-        key={tab}
-        system={tab}
-        pools={{
-          initials: initials.map(toDrill),
-          finals: finals.map(toDrill),
-          tones: tones.map(([, , char, rom]) => ({ char, rom })),
-        }}
-      />
     </main>
   );
 }
-
-const toDrill = ([, char, rom]: [string, string, string]): DrillItem => ({ char, rom });
 
 function RomanTable({ title, rows, system }: { title: string; rows: [string, string, string][]; system: Tab }) {
   return (

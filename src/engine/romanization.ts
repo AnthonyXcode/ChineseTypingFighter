@@ -220,12 +220,8 @@ export function acceptedReadings(q: Question): string[][] {
 }
 
 export function checkAnswer(raw: string, q: Question, level: Level): CheckResult {
-  return checkReadings(raw, acceptedReadings(q), q.system, level);
-}
-
-/** Check raw input against accepted readings per syllable position (primary reading first). */
-export function checkReadings(raw: string, readings: string[][], system: RomanSystem, level: Level): CheckResult {
-  const given = normalizeInput(raw, system, readings.length);
+  const readings = acceptedReadings(q);
+  const given = normalizeInput(raw, q.system, readings.length);
   const errors = new Set<ErrorType>();
   const syllables: SyllableResult[] = readings.map((accepted, i) => {
     const g = given[i];
@@ -233,9 +229,9 @@ export function checkReadings(raw: string, readings: string[][], system: RomanSy
       errors.add('missing');
       return { expected: accepted[0], given: '', initialOk: false, finalOk: false, toneOk: false };
     }
-    let best = compareSyllable(g, accepted[0], system);
+    let best = compareSyllable(g, accepted[0], q.system);
     for (const alt of accepted.slice(1)) {
-      const r = compareSyllable(g, alt, system);
+      const r = compareSyllable(g, alt, q.system);
       if (score(r) > score(best)) best = r;
     }
     if (!best.initialOk) errors.add('initial');

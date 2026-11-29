@@ -1742,30 +1742,3 @@ html.kb-open body {
   border-top: 1px solid var(--line);
   color: var(--ink);
 }
-
-/* ===== listen drill (charts) ===== */
-.listen-drill .center {
-  margin: 8px 0;
-}
-.drill-body {
-  display: grid;
-  gap: 10px;
-}
-.drill-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.drill-answer {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 12px;
-}
-.drill-rom {
-  font-family: var(--mono);
-  font-size: 1.3rem;
-  font-weight: 700;
-}
