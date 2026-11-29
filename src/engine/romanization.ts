@@ -64,6 +64,26 @@ export function splitSyllable(
   return { initial: '', final: body, tone };
 }
 
+/** Pinyin y-/w- spellings -> the final as listed in the chart (you -> iu, wei -> ui, yu -> v). */
+const PY_YW_FINAL: Record<string, string> = {
+  yi: 'i', ya: 'ia', ye: 'ie', yao: 'iao', you: 'iu', yan: 'ian', yin: 'in', yang: 'iang', ying: 'ing',
+  yong: 'iong', yo: 'io', yu: 'v', yue: 've', yuan: 'van', yun: 'vn',
+  wu: 'u', wa: 'ua', wo: 'uo', wai: 'uai', wei: 'ui', wan: 'uan', wen: 'un', wang: 'uang', weng: 'ueng',
+};
+
+/**
+ * Initial / final / tone as the charts list them. Initials keep the spelling (y, w count as initials);
+ * pinyin finals are by sound: y-/w- spellings and j/q/x + u map to their chart final (ju -> v, you -> iu).
+ */
+export function chartParts(reading: string, system: RomanSystem): { initial: string; final: string; tone: string } {
+  const p = splitSyllable(reading, system);
+  if (system !== 'pinyin') return p;
+  let final = p.final;
+  if (p.initial === 'y' || p.initial === 'w') final = PY_YW_FINAL[p.initial + p.final] ?? final;
+  else if ('jqx'.includes(p.initial) && p.initial && final.startsWith('u')) final = 'v' + final.slice(1);
+  return { ...p, final };
+}
+
 // ---------- normalisation & splitting ----------
 
 const MARK_TONE: Record<string, string> = {

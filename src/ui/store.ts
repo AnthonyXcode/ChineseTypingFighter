@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 import type { Item } from '../types/data';
 import type { RomanSystem, Settings, SrsState } from '../types/engine';
-import type { FocusTones } from '../engine';
+import type { FocusCards, FocusState } from '../engine';
 import {
   loadData,
-  loadFocusTones,
+  loadFocus,
   loadProgress,
   loadSettings,
   loadSrs,
-  saveFocusTones,
+  saveFocus,
   saveProgress,
   saveSettings,
   saveSrs,
@@ -23,7 +23,7 @@ export type Screen =
   | 'challenge'
   | 'leaderboard'
   | 'charts'
-  | 'toneDrill';
+  | 'focusDrill';
 
 export interface Progress {
   unlockedStage: number;
@@ -38,12 +38,12 @@ interface AppState {
   error: string | null;
   srs: SrsState;
   progress: Progress;
-  /** tones highlighted on the charts screen (per system) */
-  focusTones: FocusTones;
-  /** system whose highlighted tones the tone drill practises */
-  toneDrillSystem: RomanSystem;
-  setFocusTones: (system: RomanSystem, tones: string[]) => void;
-  startToneDrill: (system: RomanSystem) => void;
+  /** chart cards (initials / finals / tones) highlighted for focused review, per system */
+  focus: FocusState;
+  /** system whose highlighted cards the focus drill practises */
+  focusDrillSystem: RomanSystem;
+  setFocus: (system: RomanSystem, cards: FocusCards) => void;
+  startFocusDrill: (system: RomanSystem) => void;
   go: (s: Screen) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   init: () => Promise<void>;
@@ -59,16 +59,16 @@ export const useApp = create<AppState>((set, get) => ({
   error: null,
   srs: loadSrs(),
   progress: loadProgress(),
-  focusTones: loadFocusTones(),
-  toneDrillSystem: 'pinyin',
-  setFocusTones: (system, tones) => {
-    const focusTones = { ...get().focusTones, [system]: [...tones].sort() };
-    saveFocusTones(focusTones);
-    set({ focusTones });
+  focus: loadFocus(),
+  focusDrillSystem: 'pinyin',
+  setFocus: (system, cards) => {
+    const focus = { ...get().focus, [system]: cards };
+    saveFocus(focus);
+    set({ focus });
   },
-  startToneDrill: (system) => {
-    set({ toneDrillSystem: system });
-    get().go('toneDrill');
+  startFocusDrill: (system) => {
+    set({ focusDrillSystem: system });
+    get().go('focusDrill');
   },
   go: (screen) => {
     set({ screen });

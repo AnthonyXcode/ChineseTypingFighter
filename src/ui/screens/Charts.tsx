@@ -3,6 +3,8 @@ import { ScreenHeader, Seg } from '../components/Common';
 import { ToneColored } from '../components/ToneColored';
 import { TtsButton } from '../components/TtsButton';
 import { useApp } from '../store';
+import { focusIsEmpty } from '../../engine';
+import { focusLabel } from '../util';
 
 type Tab = 'pinyin' | 'jyutping';
 
@@ -62,16 +64,25 @@ const JP_TONES: [string, string, string, string][] = [
   ['6', '陽去 低平 22', '事', 'si6'],
 ];
 
+type Cat = 'initials' | 'finals' | 'tones';
+
+/** Chart label -> value the engine matches on: "ü (v)" -> "v", "üe (ve)" -> "ve". */
+const cardKey = (label: string) => /\(([^)]+)\)/.exec(label)?.[1] ?? label;
+
 export function Charts() {
   const [tab, setTab] = useState<Tab>('pinyin');
   const initials = tab === 'pinyin' ? PY_INITIALS : JP_INITIALS;
   const finals = tab === 'pinyin' ? PY_FINALS : JP_FINALS;
   const tones = tab === 'pinyin' ? PY_TONES : JP_TONES;
-  const focus = useApp((s) => s.focusTones[tab]);
-  const setFocusTones = useApp((s) => s.setFocusTones);
-  const startToneDrill = useApp((s) => s.startToneDrill);
+  const focus = useApp((s) => s.focus[tab]);
+  const setFocus = useApp((s) => s.setFocus);
+  const startFocusDrill = useApp((s) => s.startFocusDrill);
   const dataReady = useApp((s) => !s.loading && !s.error);
-  const toggle = (t: string) => setFocusTones(tab, focus.includes(t) ? focus.filter((x) => x !== t) : [...focus, t]);
+  const toggle = (cat: Cat, key: string) => {
+    const cur = focus[cat];
+    setFocus(tab, { ...focus, [cat]: cur.includes(key) ? cur.filter((x) => x !== key) : [...cur, key] });
+  };
+  const empty = focusIsEmpty(focus);
   return (
     <main className="screen">
       <ScreenHeader title={tab === 'pinyin' ? '拼音表' : '粵拼表'} />
@@ -86,20 +97,20 @@ export function Charts() {
           ]}
         />
       </div>
+      <p className="muted small center">點選聲調、聲母、韻母卡標記為重點溫習，再按最底的「練習所選」。</p>
       <section className="panel paper">
         <h2 className="section-title">聲調</h2>
-        <p className="muted small">點選聲調卡標記為重點溫習，再按「練習所選聲調」：每題的每個字都是所選聲調。</p>
         <div className="tone-grid">
           {tones.map(([t, desc, ch, rom]) => {
-            const on = focus.includes(t);
+            const on = focus.tones.includes(t);
             return (
               <div key={t} className={`tone-card ${on ? 'focus' : ''}`}>
                 <button
                   type="button"
                   className="tone-toggle"
                   aria-pressed={on}
-                  aria-label={`第 ${t} 聲 ${desc}${on ? '（重點溫習）' : ''}`}
-                  onClick={() => toggle(t)}
+                  aria-label={`聲調 ${t} ${desc}`}
+                  onClick={() => toggle('tones', t)}
                 >
                   <span className={`tone-num ${tab === 'pinyin' ? 'py' : 'jp'}-t${t} tone`}>{t}</span>
                   <span className="tone-mark" aria-hidden="true">{on ? '★ 重點' : '☆'}</span>
@@ -114,48 +125,78 @@ export function Charts() {
             );
           })}
         </div>
-        <div className="tone-drill-bar">
-          <span className="muted small" aria-live="polite">
-            {focus.length ? `已選：${focus.join('、')} 聲` : '未選聲調'}
-          </span>
-          {focus.length > 0 && (
-            <button type="button" className="btn btn-ghost" onClick={() => setFocusTones(tab, [])}>
-              清除
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!focus.length || !dataReady}
-            onClick={() => startToneDrill(tab)}
-          >
-            練習所選聲調 →
-          </button>
-        </div>
         {tab === 'pinyin' ? (
           <p className="muted small">輸入時以數字標調：zhong1guo2 → zhōng guó；輕聲打 5 或不打；ü 打 v。</p>
         ) : (
           <p className="muted small">粵拼以數字 1–6 標調；入聲（-p -t -k 結尾）讀 1、3、6 調。</p>
         )}
       </section>
-      <RomanTable title="聲母" rows={initials} system={tab} />
-      <RomanTable title="韻母" rows={finals} system={tab} />
+      <RomanTable title="聲母" rows={initials} system={tab} selected={focus.initials} onToggle={(k) => toggle('initials', k)} />
+      <RomanTable title="韻母" rows={finals} system={tab} selected={focus.finals} onToggle={(k) => toggle('finals', k)} />
+      <section className="panel paper focus-bar" aria-label="練習所選">
+        <div className="focus-summary">
+          <strong>已選</strong>
+          <span className="muted small" aria-live="polite">
+            {empty ? '未選任何卡' : focusLabel(focus)}
+          </span>
+          {!empty && <span className="muted small">練習時每個字都會符合以上所有類別。</span>}
+        </div>
+        <div className="row-btns">
+          {!empty && (
+            <button type="button" className="btn btn-ghost" onClick={() => setFocus(tab, { initials: [], finals: [], tones: [] })}>
+              清除
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary btn-lg"
+            disabled={empty || !dataReady}
+            onClick={() => startFocusDrill(tab)}
+          >
+            練習所選 →
+          </button>
+        </div>
+      </section>
     </main>
   );
 }
 
-function RomanTable({ title, rows, system }: { title: string; rows: [string, string, string][]; system: Tab }) {
+function RomanTable({
+  title,
+  rows,
+  system,
+  selected,
+  onToggle,
+}: {
+  title: string;
+  rows: [string, string, string][];
+  system: Tab;
+  selected: string[];
+  onToggle: (key: string) => void;
+}) {
   return (
     <section className="panel paper">
       <h2 className="section-title">{title}</h2>
       <ul className="roman-grid">
-        {rows.map(([r, ch, rom]) => (
-          <li key={r + rom} className="roman-cell">
-            <span className="roman-key">{r}</span>
-            <span className="ex-char">{ch}</span>
-            <ToneColored text={rom} system={system} className="small" />
-          </li>
-        ))}
+        {rows.map(([r, ch, rom]) => {
+          const key = cardKey(r);
+          const on = selected.includes(key);
+          return (
+            <li key={r + rom}>
+              <button
+                type="button"
+                className={`roman-cell ${on ? 'focus' : ''}`}
+                aria-pressed={on}
+                aria-label={`${title} ${r}`}
+                onClick={() => onToggle(key)}
+              >
+                <span className="roman-key">{r}</span>
+                <span className="ex-char">{ch}</span>
+                <ToneColored text={rom} system={system} className="small" />
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

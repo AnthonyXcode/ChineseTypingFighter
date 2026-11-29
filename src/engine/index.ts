@@ -6,6 +6,7 @@ export {
   toDiacritic,
   splitSyllable,
   toneOf,
+  chartParts,
   canonicalSyllable,
   acceptedReadings,
 } from './romanization';
@@ -19,8 +20,9 @@ export {
   timeLimitFor,
   makeQuestion,
   resetDataCache,
-  itemHasOnlyTones,
-  toneDrillItems,
+  itemMatchesFocus,
+  focusDrillItems,
+  focusIsEmpty,
 } from './questions';
 export { LEVEL_MULTIPLIER, scoreAnswer, gradeFor, analyzeTest, comboMultiplierFor } from './scoring';
 export { reviewCard, dueIds, BOX_INTERVAL_DAYS, DAY_MS } from './srs';
@@ -39,10 +41,11 @@ export {
   saveProgress,
   loadRecent,
   addRecent,
-  loadFocusTones,
-  saveFocusTones,
+  loadFocus,
+  saveFocus,
 } from './storage';
-export type { Progress, FocusTones } from './storage';
+export type { Progress, FocusCards, FocusState } from './storage';
+export type { FocusSelection } from './questions';
 export {
   PINYIN_SYLLABLES,
   JYUTPING_SYLLABLES,

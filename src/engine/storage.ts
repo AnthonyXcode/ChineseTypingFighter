@@ -10,7 +10,7 @@ const KEYS = {
   leaderboard: STORAGE_PREFIX + 'leaderboard',
   progress: STORAGE_PREFIX + 'progress',
   recent: STORAGE_PREFIX + 'recent',
-  focusTones: STORAGE_PREFIX + 'focusTones',
+  focus: STORAGE_PREFIX + 'focusTones',
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -117,13 +117,25 @@ export function addRecent(ids: string[]): string[] {
   return next;
 }
 
-/** Tones the learner highlighted on the charts screen for focused review, per system. */
-export type FocusTones = Record<RomanSystem, string[]>;
-export function loadFocusTones(): FocusTones {
-  const f = read<unknown>(KEYS.focusTones);
-  const pick = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && /^[1-6]$/.test(x)) : []);
-  return isObject(f) ? { pinyin: pick(f.pinyin), jyutping: pick(f.jyutping) } : { pinyin: [], jyutping: [] };
+/** Chart cards (initials / finals / tones) the learner highlighted for focused review, per system. */
+export interface FocusCards {
+  initials: string[];
+  finals: string[];
+  tones: string[];
 }
-export function saveFocusTones(f: FocusTones): void {
-  write(KEYS.focusTones, f);
+export type FocusState = Record<RomanSystem, FocusCards>;
+const EMPTY_FOCUS: FocusCards = { initials: [], finals: [], tones: [] };
+
+function readCards(v: unknown): FocusCards {
+  const strs = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string') : []);
+  if (Array.isArray(v)) return { ...EMPTY_FOCUS, tones: strs(v) }; // older saves kept tones only
+  if (!isObject(v)) return { ...EMPTY_FOCUS };
+  return { initials: strs(v.initials), finals: strs(v.finals), tones: strs(v.tones) };
+}
+export function loadFocus(): FocusState {
+  const f = read<unknown>(KEYS.focus);
+  return isObject(f) ? { pinyin: readCards(f.pinyin), jyutping: readCards(f.jyutping) } : { pinyin: { ...EMPTY_FOCUS }, jyutping: { ...EMPTY_FOCUS } };
+}
+export function saveFocus(f: FocusState): void {
+  write(KEYS.focus, f);
 }

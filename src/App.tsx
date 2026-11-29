@@ -51,8 +51,8 @@ export default function App() {
       case 'charts':
         body = <Charts />;
         break;
-      case 'toneDrill':
-        body = <Learn toneDrill />;
+      case 'focusDrill':
+        body = <Learn focusDrill />;
         break;
       default:
         body = <Home />;

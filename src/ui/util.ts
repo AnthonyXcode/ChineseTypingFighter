@@ -1,5 +1,6 @@
 import type { Item, Level } from '../types/data';
 import type { PracticeSystem, Question, RomanSystem, ScriptPref } from '../types/engine';
+import type { FocusCards } from '../engine';
 
 export const CN_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三'];
 
@@ -81,3 +82,12 @@ export const ENEMY_NAME = {
   shadow: '黑衣人',
   boss: '頭目',
 } as const;
+
+/** "聲母 zh、ch・聲調 1、3" */
+export function focusLabel(f: FocusCards): string {
+  const parts: string[] = [];
+  if (f.initials.length) parts.push(`聲母 ${f.initials.join('、')}`);
+  if (f.finals.length) parts.push(`韻母 ${f.finals.map((x) => x.replace(/^v/, 'ü')).join('、')}`);
+  if (f.tones.length) parts.push(`聲調 ${f.tones.join('、')}`);
+  return parts.join('・');
+}

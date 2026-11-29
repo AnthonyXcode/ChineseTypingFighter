@@ -2,7 +2,7 @@
 
 import type { DataFile, Item, Level } from '../types/data';
 import type { Question, QuestionOptions, RomanSystem } from '../types/engine';
-import { toneOf } from './romanization';
+import { chartParts } from './romanization';
 import { dueIds } from './srs';
 
 // ---------- loading ----------
@@ -115,30 +115,39 @@ export function makeQuestion(item: Item, system: RomanSystem, timeLimitMs: numbe
   return { item, system, answer: item.syllables.map((s) => s[system].trim()).join(' '), timeLimitMs };
 }
 
-/** Tone digit of a syllable reading in `system` ("" when jyutping has none). */
-function syllableTone(reading: string, system: RomanSystem): string {
-  if (system === 'pinyin') return toneOf(reading);
-  const m = /([1-6])$/.exec(reading.trim());
-  return m ? m[1] : '';
+/** Cards picked on the charts screen: per category, the allowed values ([] = any). */
+export interface FocusSelection {
+  initials: string[];
+  finals: string[];
+  tones: string[];
 }
 
-/** True when every character of the item is read in one of `tones` (in `system`). */
-export function itemHasOnlyTones(item: Item, system: RomanSystem, tones: readonly string[]): boolean {
-  if (!tones.length || !hasReading(item, system)) return false;
-  const set = new Set(tones);
-  return item.syllables.every((s) => set.has(syllableTone(s[system], system)));
+export function focusIsEmpty(f: FocusSelection): boolean {
+  return !f.initials.length && !f.finals.length && !f.tones.length;
 }
 
-/** Items for a focused tone drill: every character carries one of the chosen tones. */
-export function toneDrillItems(
+/** Item matches when EVERY character fits each non-empty category of the selection. */
+export function itemMatchesFocus(item: Item, system: RomanSystem, focus: FocusSelection): boolean {
+  if (focusIsEmpty(focus) || !hasReading(item, system)) return false;
+  const ini = new Set(focus.initials);
+  const fin = new Set(focus.finals);
+  const ton = new Set(focus.tones);
+  return item.syllables.every((s) => {
+    const p = chartParts(s[system], system);
+    return (!ini.size || ini.has(p.initial)) && (!fin.size || fin.has(p.final)) && (!ton.size || ton.has(p.tone));
+  });
+}
+
+/** Items for a focused drill: every character carries the chosen initials / finals / tones. */
+export function focusDrillItems(
   items: Item[],
   system: RomanSystem,
-  tones: readonly string[],
+  focus: FocusSelection,
   level: Level,
   count: number,
   rng?: () => number,
 ): Item[] {
-  const pool = items.filter((it) => itemHasOnlyTones(it, system, tones));
+  const pool = items.filter((it) => itemMatchesFocus(it, system, focus));
   return buildQuestions(pool, { mode: 'learn', level, system, count, rng }).map((q) => q.item);
 }
 

@@ -1081,16 +1081,37 @@ kbd {
   font-weight: 700;
   color: var(--gold);
 }
-.tone-drill-bar {
+.roman-grid > li {
+  display: grid;
+}
+button.roman-cell {
+  width: 100%;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button.roman-cell:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+}
+.roman-cell.focus {
+  border: 2px solid var(--gold);
+  padding: 5px;
+  background: color-mix(in srgb, var(--gold) 14%, var(--paper));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+.focus-bar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 10px;
 }
-.tone-drill-bar > span {
-  margin-right: auto;
+.focus-summary {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 .tone-num {
   font-size: 1.8rem;
@@ -1783,4 +1804,7 @@ html.kb-open body {
   padding-top: 10px;
   border-top: 1px solid var(--line);
   color: var(--ink);
+}
+.focus-bar .row-btns {
+  margin-top: 0;
 }

@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react';
 import type { Item, Level } from '../../types/data';
 import type { PracticeSystem, Question } from '../../types/engine';
-import { dueIds, lessonItems, reviewCard, toneDrillItems } from '../../engine';
+import { dueIds, focusDrillItems, lessonItems, reviewCard } from '../../engine';
 import { PauseOverlay, ScreenHeader } from '../components/Common';
 import { HanziCard } from '../components/HanziCard';
 import { QuestionPanel, type PanelResult } from '../components/QuestionPanel';
 import { ToneColored } from '../components/ToneColored';
 import { useApp } from '../store';
-import { chapterName, questionsFor, shuffle } from '../util';
+import { chapterName, focusLabel, questionsFor, shuffle } from '../util';
 
 const LESSON_SIZE = 20;
-const TONE_DRILL_SIZE = 20;
+const FOCUS_DRILL_SIZE = 20;
+
 
 type Phase =
   | { k: 'chapters' }
@@ -29,18 +30,18 @@ function lessonsOf(items: Item[], ch: number, level: Level): Item[][] {
   return out;
 }
 
-export function Learn({ review = false, toneDrill = false }: { review?: boolean; toneDrill?: boolean }) {
-  const { items, srs, setSrs, progress, setProgress, settings, go, focusTones, toneDrillSystem } = useApp();
-  const drillTones = focusTones[toneDrillSystem];
-  const newToneDrill = (): Phase => ({
+export function Learn({ review = false, focusDrill = false }: { review?: boolean; focusDrill?: boolean }) {
+  const { items, srs, setSrs, progress, setProgress, settings, go, focus, focusDrillSystem } = useApp();
+  const drillFocus = focus[focusDrillSystem];
+  const newFocusDrill = (): Phase => ({
     k: 'quiz',
-    items: toneDrillItems(items, toneDrillSystem, drillTones, settings.level, TONE_DRILL_SIZE),
+    items: focusDrillItems(items, focusDrillSystem, drillFocus, settings.level, FOCUS_DRILL_SIZE),
   });
-  // the tone drill practises only the system whose chart the tones were picked on
-  const system: PracticeSystem = toneDrill ? toneDrillSystem : settings.system;
+  // the focus drill practises only the system whose chart the cards were picked on
+  const system: PracticeSystem = focusDrill ? focusDrillSystem : settings.system;
   const [round, setRound] = useState(0);
   const [phase, setPhase] = useState<Phase>(() => {
-    if (toneDrill) return newToneDrill();
+    if (focusDrill) return newFocusDrill();
     if (!review) return { k: 'chapters' };
     const due = new Set(dueIds(srs));
     return { k: 'quiz', items: items.filter((i) => due.has(i.id)).slice(0, 50) };
@@ -71,7 +72,7 @@ export function Learn({ review = false, toneDrill = false }: { review?: boolean;
 
   const backToList = () => {
     setPaused(false);
-    if (toneDrill) go('charts');
+    if (focusDrill) go('charts');
     else if (review) go('home');
     else if (phase.k === 'chapters') go('home');
     else if (phase.k === 'lessons') setPhase({ k: 'chapters' });
@@ -79,9 +80,9 @@ export function Learn({ review = false, toneDrill = false }: { review?: boolean;
     else setPhase({ k: 'chapters' });
   };
 
-  const toneLabel = `${drillTones.join('、')} 聲`;
-  const title = toneDrill
-    ? `聲調練習・${toneLabel}`
+  const drillLabel = focusLabel(drillFocus);
+  const title = focusDrill
+    ? '重點練習'
     : review
     ? '複習'
     : phase.k === 'chapters'
@@ -158,16 +159,16 @@ export function Learn({ review = false, toneDrill = false }: { review?: boolean;
       {phase.k === 'quiz' &&
         (phase.items.length === 0 ? (
           <section className="panel paper center">
-            <p>{toneDrill ? `沒有全部字都讀 ${toneLabel}的字詞，試多選幾個聲調。` : '今日沒有需要複習的字詞。'}</p>
+            <p>{focusDrill ? `找不到每個字都符合「${drillLabel}」的字詞，試多選幾張卡。` : '今日沒有需要複習的字詞。'}</p>
             <button type="button" className="btn btn-primary" onClick={backToList}>
-              {toneDrill ? '返回聲調表' : '返回主頁'}
+              {focusDrill ? '返回拼音表' : '返回主頁'}
             </button>
           </section>
         ) : (
           <>
             <div className="phase-banner" role="status">
-              {toneDrill
-                ? `每個字都是 ${toneLabel}・${phase.items.length} 個字詞`
+              {focusDrill
+                ? `每個字都符合：${drillLabel}（${phase.items.length} 個字詞）`
                 : review
                   ? `複習 ${phase.items.length} 個字詞`
                   : '自己試：答案已隱藏'}
@@ -227,21 +228,21 @@ export function Learn({ review = false, toneDrill = false }: { review?: boolean;
                 下一課 →
               </button>
             )}
-            {toneDrill && (
+            {focusDrill && (
               <button
                 type="button"
                 className="btn btn-primary btn-lg"
                 autoFocus
                 onClick={() => {
                   setRound((r) => r + 1);
-                  setPhase(newToneDrill());
+                  setPhase(newFocusDrill());
                 }}
               >
                 再練一輪 →
               </button>
             )}
             <button type="button" className="btn btn-lg" onClick={backToList}>
-              {toneDrill ? '返回聲調表' : review ? '返回主頁' : '返回課程'}
+              {focusDrill ? '返回拼音表' : review ? '返回主頁' : '返回課程'}
             </button>
           </div>
         </section>
