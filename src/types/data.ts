@@ -33,3 +33,24 @@ export interface DataFile {
   generatedAt: string;  // ISO date
   items: Item[];
 }
+
+// File shape of public/data/paragraphs.json (paragraph drill; verbatim passages of 50-100 Han chars)
+export interface ParagraphToken {
+  s: string;            // simplified char (or punctuation)
+  t: string;            // traditional char (or punctuation, HK quotes 「」)
+  py?: string;          // present only on Han chars
+  jp?: string;
+  pyAlt?: string[];
+  jpAlt?: string[];
+}
+export interface Paragraph {
+  id: string;           // "g-0001"
+  chapter: number;
+  tokens: ParagraphToken[];
+}
+export interface ParagraphFile {
+  version: 1;
+  source: string;
+  generatedAt: string;
+  paragraphs: Paragraph[];
+}

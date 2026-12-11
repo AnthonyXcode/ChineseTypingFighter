@@ -1,6 +1,7 @@
 // localStorage wrapper. Never throws; falls back to defaults.
 
 import type { LeaderboardEntry, RomanSystem, Settings, SrsState, TestRecord } from '../types/engine';
+import type { ParagraphRecord } from './paragraphs';
 
 export const STORAGE_PREFIX = 'ctf:';
 const KEYS = {
@@ -138,4 +139,25 @@ export function loadFocus(): FocusState {
 }
 export function saveFocus(f: FocusState): void {
   write(KEYS.focus, f);
+}
+
+/** Paragraph drill history (last MAX_PARAGRAPH_RECORDS) and recently played passage ids. */
+const PARAGRAPH_KEY = STORAGE_PREFIX + 'paragraphs';
+const PARAGRAPH_RECENT_KEY = STORAGE_PREFIX + 'paragraphRecent';
+const MAX_PARAGRAPH_RECORDS = 30;
+const MAX_PARAGRAPH_RECENT = 20;
+export function loadParagraphRecords(): ParagraphRecord[] {
+  const r = read<unknown>(PARAGRAPH_KEY);
+  return Array.isArray(r) ? (r.filter((x) => isObject(x) && typeof x.date === 'number' && typeof x.total === 'number') as ParagraphRecord[]) : [];
+}
+export function addParagraphRecord(rec: ParagraphRecord): ParagraphRecord[] {
+  const next = [...loadParagraphRecords(), rec].slice(-MAX_PARAGRAPH_RECORDS);
+  write(PARAGRAPH_KEY, next);
+  const recent = [...loadParagraphRecent().filter((id) => id !== rec.id), rec.id].slice(-MAX_PARAGRAPH_RECENT);
+  write(PARAGRAPH_RECENT_KEY, recent);
+  return next;
+}
+export function loadParagraphRecent(): string[] {
+  const r = read<unknown>(PARAGRAPH_RECENT_KEY);
+  return Array.isArray(r) ? r.filter((x): x is string => typeof x === 'string') : [];
 }

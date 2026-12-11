@@ -7,7 +7,7 @@ import { dueIds } from './srs';
 
 // ---------- loading ----------
 
-function baseUrl(): string {
+export function baseUrl(): string {
   try {
     const b: unknown = import.meta.env?.BASE_URL;
     if (typeof b === 'string' && b) return b.endsWith('/') ? b : b + '/';

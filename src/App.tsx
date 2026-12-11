@@ -8,6 +8,7 @@ import { Test } from './ui/screens/Test';
 import { Challenge } from './ui/screens/Challenge';
 import { Leaderboard } from './ui/screens/Leaderboard';
 import { Charts } from './ui/screens/Charts';
+import { ParagraphDrill } from './ui/screens/Paragraph';
 
 export default function App() {
   const screen = useApp((s) => s.screen);
@@ -24,7 +25,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const needsData = screen !== 'home' && screen !== 'settings' && screen !== 'leaderboard' && screen !== 'charts';
+  const needsData = screen !== 'home' && screen !== 'settings' && screen !== 'leaderboard' && screen !== 'charts' && screen !== 'paragraph';
   let body;
   if (needsData && (loading || error)) {
     body = <Home />;
@@ -50,6 +51,9 @@ export default function App() {
         break;
       case 'charts':
         body = <Charts />;
+        break;
+      case 'paragraph':
+        body = <ParagraphDrill />;
         break;
       case 'focusDrill':
         body = <Learn focusDrill />;

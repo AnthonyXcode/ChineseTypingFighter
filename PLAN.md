@@ -41,6 +41,7 @@ export.py      → public/data/*.json（遊戲讀取）
 - **人工修正檔** `pipeline/overrides.yaml`：多音字、專名讀音錯誤時以此覆蓋（例：「長」cháng/zhǎng、「行」xíng/háng；粵語「了」liu5/liu1）。
 - **品質報告** `data/report.md`：列出所有多音字、粵拼查無結果的字，供人工檢查。
 - 只輸出**字、詞、短句（≤ 12 字）**及出處章節，不在遊戲內重現整篇小說（版權考量：作品仍受版權保護，`data/raw/` 加入 `.gitignore`，不公開發佈全文）。
+- 例外：段落測試（`pipeline/paragraphs.py` → `public/data/paragraphs.json`）由擁有者決定收錄 60 段 50–100 字原文（約全書 7%），只供逐字打拼音／粵拼練習。
 
 ### 2.3 資料格式（`src/types/data.ts` — 各組共用的「合約」）
 ```ts

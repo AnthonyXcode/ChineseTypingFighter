@@ -80,6 +80,11 @@ export function Home() {
           <span className="mode-name">挑戰模式</span>
           <span className="mode-desc">打字俠武俠對決</span>
         </button>
+        <button type="button" className="mode-btn" onClick={() => go('paragraph')}>
+          <span className="mode-char">段</span>
+          <span className="mode-name">段落測試</span>
+          <span className="mode-desc">原文段落逐字打，提示慢慢浮現</span>
+        </button>
       </nav>
 
       <button type="button" className="review-banner" onClick={() => go('review')} disabled={due === 0 || loading}>

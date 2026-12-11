@@ -24,7 +24,8 @@ export type Screen =
   | 'challenge'
   | 'leaderboard'
   | 'charts'
-  | 'focusDrill';
+  | 'focusDrill'
+  | 'paragraph';
 
 export interface Progress {
   unlockedStage: number;

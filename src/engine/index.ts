@@ -45,9 +45,22 @@ export {
   addRecent,
   loadFocus,
   saveFocus,
+  loadParagraphRecords,
+  addParagraphRecord,
+  loadParagraphRecent,
 } from './storage';
 export type { Progress, FocusCards, FocusState } from './storage';
 export type { FocusSelection, FocusDrill } from './questions';
+export {
+  loadParagraphs,
+  isHanToken,
+  typeableIndices,
+  pickParagraph,
+  tokenQuestion,
+  autoHintLevel,
+  summarizeParagraph,
+} from './paragraphs';
+export type { ParagraphCharResult, ParagraphSummary, ParagraphRecord } from './paragraphs';
 export {
   PINYIN_SYLLABLES,
   JYUTPING_SYLLABLES,
