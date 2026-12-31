@@ -31,6 +31,7 @@ final class UITests: XCTestCase {
         continueAfterFailure = false
         app.launch()
         XCTAssertTrue(button("挑戰模式").waitForExistence(timeout: 20), "home did not appear")
+        pick("強度：初級") // settings persist between tests; start each from the same level
     }
 
     // MARK: helpers
@@ -100,14 +101,14 @@ final class UITests: XCTestCase {
     }
 
     func testChallengeTimeoutsEndTheRunAndSaveAScore() {
-        pick("強度：中級") // three hearts
+        // 初級 allows 12 s per question; automation types too slowly for harder levels
         button("挑戰模式").tap()
         button("無盡模式").tap()
         guard let q = prompt() else { return XCTFail("no prompt") }
         type(q.answer)
         key("submit")
         _ = prompt()
-        XCTAssertTrue(has("力竭", 75), "running out of time ends the run")
+        XCTAssertTrue(has("力竭", 110), "running out of time ends the run")
         let name = app.textFields["俠名"]
         name.tap()
         name.typeText("Tester\n")

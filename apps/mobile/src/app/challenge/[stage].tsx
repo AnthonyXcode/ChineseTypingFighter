@@ -283,7 +283,9 @@ function Fight({ stage, onRetry }: { stage: Stage; onRetry: () => void }) {
   const hintsOn = settings.hintsEnabled;
   const enemyName = G.enemy.boss ? '頭目' : ENEMY_NAME[G.enemy.kind];
   const count = stage === 'endless' ? ` #${G.kills + 1}` : G.enemy.boss ? '' : ` ${G.gruntsDown + 1}/${GRUNTS_PER_BOSS}`;
-  const fighterH = Math.max(80, Math.min(170, arenaH * 0.5));
+  // small phones (iPhone SE): shrink the question so the timer bar stays above the fighters
+  const compact = arenaH > 0 && arenaH < 240;
+  const fighterH = compact ? 76 : Math.max(80, Math.min(170, arenaH * 0.5));
   const hint = G.hintLevel > 0 ? getHint(G.q, G.hintLevel) : null;
 
   return (
@@ -336,7 +338,7 @@ function Fight({ stage, onRetry }: { stage: Stage; onRetry: () => void }) {
         style={{ flex: 1, margin: 12, marginTop: 6, borderRadius: 14, borderWidth: 1, borderColor: G.enemy.boss ? t.seal : t.line, backgroundColor: t.paper2, overflow: 'hidden' }}
       >
         <Backdrop />
-        <View style={{ alignItems: 'center', paddingTop: 10, paddingHorizontal: 14, gap: 4 }}>
+        <View style={{ alignItems: 'center', paddingTop: compact ? 4 : 10, paddingHorizontal: 14, gap: compact ? 0 : 4 }}>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <SysTag system={G.q.system} />
             {hintsOn && !G.missed && (
@@ -350,7 +352,7 @@ function Fight({ stage, onRetry }: { stage: Stage; onRetry: () => void }) {
               />
             )}
           </View>
-          <Hanzi testID={G.locked ? 'prompt-locked' : `prompt-${G.q.system}`} item={G.q.item} script={settings.script} tone={hintsOn ? G.q.system : null} size={G.q.item.syllables.length === 1 ? 78 : G.q.item.syllables.length <= 4 ? 52 : 36} />
+          <Hanzi testID={G.locked ? 'prompt-locked' : `prompt-${G.q.system}`} item={G.q.item} script={settings.script} tone={hintsOn ? G.q.system : null} size={G.q.item.syllables.length === 1 ? (compact ? 56 : 78) : G.q.item.syllables.length <= 4 ? (compact ? 44 : 52) : compact ? 30 : 36} />
           <View style={{ height: 7, width: '82%', borderRadius: 4, backgroundColor: t.wash, overflow: 'hidden' }}>
             <Animated.View style={{ height: 7, backgroundColor: warn ? t.seal : t.ink, transform: [{ scaleX: bar }], transformOrigin: 'left' }} />
           </View>
@@ -414,8 +416,8 @@ function EndDialog({ game, stage, onRetry, onExit, onNext }: { game: Game; stage
   const [savedAt, setSavedAt] = useState(0);
   const cleared = game.status === 'clear';
 
-  function save() {
-    const n = name.trim().slice(0, 12) || '無名俠客';
+  function save(text: string) {
+    const n = text.trim().slice(0, 12) || '無名俠客';
     localStorage.setItem(NAME_KEY, n);
     const date = Date.now();
     setSavedAt(date);
@@ -437,10 +439,11 @@ function EndDialog({ game, stage, onRetry, onExit, onNext }: { game: Game; stage
             placeholder="俠名"
             placeholderTextColor={t.inkMute}
             returnKeyType="done"
-            onSubmitEditing={save}
+            autoCorrect={false}
+            onSubmitEditing={(e) => save(e.nativeEvent.text)} // `name` can lag behind fast typing
             style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: 10, paddingHorizontal: 12, fontSize: 17, color: t.ink, backgroundColor: t.paper }}
           />
-          <Btn label="留名" onPress={save} />
+          <Btn label="留名" onPress={() => save(name)} />
         </View>
       )}
       {board && (
