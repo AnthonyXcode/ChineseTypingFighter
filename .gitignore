@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 data/raw/
+data/raw-classics/
 .venv/
 coverage/
 test-results/

@@ -1,4 +1,4 @@
-"""Paragraph drill passages -> public/data/paragraphs.json.
+"""Paragraph drill passages -> apps/web/public/data/paragraphs.json.
 
 Groups consecutive sentences of one chapter into passages of MIN_HAN..MAX_HAN Han characters and
 keeps PARA_COUNT of them, spread evenly over the chapters. Readings come straight from the
@@ -18,7 +18,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # noqa: E402
-from common import WORK, PUBLIC, SOURCE
+from common import WORK, PUBLIC, SOURCE, suitable
 
 MIN_HAN = 50
 MAX_HAN = 100
@@ -52,6 +52,12 @@ def sentence_tokens(si, sent, clauses_of):
     return out
 
 
+def clean(tokens):
+    """Suitable for all ages and free of stray marks from the source page (﹋ ...)."""
+    text = "".join(t["s"] for t in tokens)
+    return suitable(text) and all("py" in t or t["s"] in "，。！？；：、…—·“”‘’（）《》" for t in tokens)
+
+
 def han_count(tokens):
     return sum(1 for t in tokens if "py" in t)
 
@@ -75,7 +81,7 @@ def main():
             j += 1
             if n >= MIN_HAN:
                 break
-        if MIN_HAN <= n <= MAX_HAN:
+        if MIN_HAN <= n <= MAX_HAN and clean(acc):
             by_ch[sents[i]["ch"]].append(acc)
             i = j
         else:

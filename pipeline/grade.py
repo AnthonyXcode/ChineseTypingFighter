@@ -12,7 +12,7 @@ import math
 from collections import Counter
 import jieba
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # noqa: E402
-from common import WORK, PIPE
+from common import WORK, PIPE, CLASSICS, suitable
 
 N_CHARS, N_WORDS, N_PHRASES = 1500, 3000, 500
 LEVEL1_CHARS = 500
@@ -31,6 +31,16 @@ def load_userdict_names():
             if len(parts) >= 3 and parts[2] in NAME_TAGS | {"ns"}:
                 names.add(parts[0])
     return names
+
+
+def spread_chapters(items, clauses):
+    """The classics are short, so first appearances pile up in the first texts and later chapters end up
+    without 初級 chars. Give each item one of the chapters it occurs in, keeping every level balanced."""
+    where = {id(it): sorted({clauses[ci]["ch"] for ci, _ in it["occ"]}) for it in items}
+    load = Counter()
+    for it in sorted(items, key=lambda it: (len(where[id(it)]), it["text"])):
+        it["chapter"] = min(where[id(it)], key=lambda c: (load[it["level"], c], c))
+        load[it["level"], it["chapter"]] += 1
 
 
 def main():
@@ -53,10 +63,11 @@ def main():
     def add(kind, key, ch, ci, off):
         o = occ[kind].get(key)
         if o is None:
-            occ[kind][key] = {"freq": 1, "chapter": ch, "occ": [[ci, off]]}
+            if suitable(key):
+                occ[kind][key] = {"freq": 1, "chapter": ch, "occ": [[ci, off]]}
         else:
             o["freq"] += 1
-            if len(o["occ"]) < 50:
+            if CLASSICS or len(o["occ"]) < 50:
                 o["occ"].append([ci, off])
 
     for ci, cl in enumerate(d["clauses"]):
@@ -132,6 +143,10 @@ def main():
                 continue
             npn += 1
         phrases.append({"text": t, "level": 3, **occ["phrase"][t]})
+
+    if CLASSICS:
+        for items in (chars, words, phrases):
+            spread_chapters(items, d["clauses"])
 
     out = {"chars": chars, "words": words, "phrases": phrases,
            "char_candidates": len(occ["char"]), "word_candidates": len(occ["word"]),

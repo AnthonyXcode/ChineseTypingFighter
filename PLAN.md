@@ -36,14 +36,14 @@ annotate.py    → 拼音：pypinyin（詞組語境，處理多音字）
                  粵拼：ToJyutping / pycantonese（詞級）
                  繁體：OpenCC s2hk（香港字形）
 grade.py       → 依字頻、筆畫、多音字、詞長分 3 級
-export.py      → public/data/*.json（遊戲讀取）
+export.py      → apps/web/public/data/*.json（遊戲讀取）
 ```
 - **人工修正檔** `pipeline/overrides.yaml`：多音字、專名讀音錯誤時以此覆蓋（例：「長」cháng/zhǎng、「行」xíng/háng；粵語「了」liu5/liu1）。
 - **品質報告** `data/report.md`：列出所有多音字、粵拼查無結果的字，供人工檢查。
 - 只輸出**字、詞、短句（≤ 12 字）**及出處章節，不在遊戲內重現整篇小說（版權考量：作品仍受版權保護，`data/raw/` 加入 `.gitignore`，不公開發佈全文）。
-- 例外：段落測試（`pipeline/paragraphs.py` → `public/data/paragraphs.json`）由擁有者決定收錄 60 段 50–100 字原文（約全書 7%），只供逐字打拼音／粵拼練習。
+- 例外：段落測試（`pipeline/paragraphs.py` → `apps/web/public/data/paragraphs.json`）由擁有者決定收錄 60 段 50–100 字原文（約全書 7%），只供逐字打拼音／粵拼練習。
 
-### 2.3 資料格式（`src/types/data.ts` — 各組共用的「合約」）
+### 2.3 資料格式（`packages/engine/src/types/data.ts` — 各組共用的「合約」）
 ```ts
 type Level = 1 | 2 | 3;
 
@@ -158,22 +158,24 @@ ChineseTypingFighter/
 │   ├── overrides.yaml
 │   └── requirements.txt
 ├── data/raw/            # 原文快取（.gitignore）
-├── public/data/         # chars.json words.json phrases.json
-├── src/
+├── apps/web/public/data/  # chars.json words.json phrases.json
+├── apps/mobile/         # Expo iPhone app
+├── packages/engine/src/
 │   ├── types/           # 共用型別（合約，由組長先寫）
-│   ├── engine/          # 純邏輯，無 UI（引擎組）
+│   └── engine/          # 純邏輯，無 UI（引擎組）
 │   │   ├── romanization.ts   # 正規化、比對、數字調↔調號、錯誤分類
 │   │   ├── questions.ts      # 依難度／章節出題
 │   │   ├── scoring.ts        # 分數、連擊、提示扣分
 │   │   ├── srs.ts            # Leitner 間隔重複
 │   │   ├── hints.ts          # 提示生成
 │   │   └── storage.ts        # localStorage 封裝
+├── apps/web/src/
 │   ├── ui/              # 畫面（介面組）
 │   │   ├── screens/  Home, Settings, Learn, Test, TestResult, Challenge, Leaderboard, Charts
 │   │   ├── components/  AnswerInput, HanziCard, HintBar, ToneColored, HpBar, Fighter
 │   │   └── audio/  tts.ts, sfx.ts
 │   └── main.tsx
-└── tests/  e2e/
+└── apps/web/tests/e2e/
 ```
 
 ### 6.2 核心演算法要點
@@ -188,10 +190,10 @@ ChineseTypingFighter/
 
 | 角色 | 負責 | 交付物 | 驗收 |
 |---|---|---|---|
-| **組長（我）** | 建專案骨架、寫共用型別合約、整合、最終驗收 | Vite 專案、`src/types/`、樣本資料 `public/data/sample.json` | 全部畫面可玩、測試通過 |
+| **組長（我）** | 建專案骨架、寫共用型別合約、整合、最終驗收 | Vite 專案、`packages/engine/src/types/`、樣本資料 `apps/web/public/data/sample.json` | 全部畫面可玩、測試通過 |
 | **資料組 Data Engineer** | `pipeline/` 全部 | 3 個 JSON + `data/report.md` | 13 章全部抓取；≥ 95% 字有拼音及粵拼；抽查 50 個多音字正確 |
-| **引擎組 Engine Engineer** | `src/engine/` 全部 + Vitest | 純 TS 模組 | 單元測試 ≥ 90% 覆蓋；拼音／粵拼正規化、錯誤分類、計分、SRS 全測 |
-| **介面組 Game/UI Engineer** | `src/ui/` 全部畫面、挑戰模式動畫、音效 | 所有畫面 | 以樣本資料跑通三模式 × 三難度 × 提示開關 |
+| **引擎組 Engine Engineer** | `packages/engine/src/engine/` 全部 + Vitest | 純 TS 模組 | 單元測試 ≥ 90% 覆蓋；拼音／粵拼正規化、錯誤分類、計分、SRS 全測 |
+| **介面組 Game/UI Engineer** | `apps/web/src/ui/` 全部畫面、挑戰模式動畫、音效 | 所有畫面 | 以樣本資料跑通三模式 × 三難度 × 提示開關 |
 | **測試組 QA** | Playwright 端對端、手動試玩清單、無障礙檢查 | `tests/e2e/`、QA 報告 | 主要流程全過、手機寬度無橫向捲動 |
 
 ### 7.1 執行次序

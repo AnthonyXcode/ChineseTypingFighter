@@ -10,6 +10,7 @@
 # chars: standalone reading for single-char items (kind 'char') only:
 #     {pinyin, jyutping, pinyinAlt: [...], jyutpingAlt: [...]}
 words:
+  不准: {trad: "_准"}
   # --- pinyin: pypinyin lacks phrase context ---
   姑娘: {pinyin: "gu1 niang5"}
   一重: {pinyin: "_ chong2", jyutping: "_ cung4"}         # 一重雨粉 = one layer

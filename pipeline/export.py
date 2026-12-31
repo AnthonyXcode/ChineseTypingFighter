@@ -1,4 +1,4 @@
-"""Stage 6: build contract-shaped items -> public/data/{chars,words,phrases}.json.
+"""Stage 6: build contract-shaped items -> apps/web/public/data/{chars,words,phrases}.json.
 
 Reading choice per item = the most common in-context (pinyin, jyutping, trad) tuple across its
 occurrences in the novel. Other readings seen in context go to pinyinAlt/jyutpingAlt.

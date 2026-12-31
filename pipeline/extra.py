@@ -1,4 +1,4 @@
-"""Supplementary practice words for the charts' focus drill (public/data/extra.json).
+"""Supplementary practice words for the charts' focus drill (apps/web/public/data/extra.json).
 
 The main data only holds words from 倪匡《奔龍》, so rare chart cards (粵 oe, kw, 普 iong ...) have
 just a handful of items. For every chart card (initial / final / tone, per system) whose novel pool is
@@ -56,7 +56,7 @@ PY_YW_FINAL = {
 
 
 def chart_parts(reading, system):
-    """Mirror of src/engine/romanization.ts chartParts()."""
+    """Mirror of packages/engine/src/engine/romanization.ts chartParts()."""
     m = re.match(r"^([a-z]+?)([0-9]?)$", reading.strip().lower())
     body, tone = m.group(1), m.group(2)
     if system == "pinyin":
@@ -222,7 +222,7 @@ def main():
     (PUBLIC / "extra.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")),
                                        encoding="utf-8")
     print("\n".join(report))
-    print(f"wrote {len(items)} items to public/data/extra.json")
+    print(f"wrote {len(items)} items to {PUBLIC}/extra.json")
 
 
 if __name__ == "__main__":

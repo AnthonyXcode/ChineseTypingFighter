@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "拼音打字俠",
+    "slug": "chinese-typing-fighter",
+    "scheme": "typingfighter",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f4ecd8",
+    "ios": {
+      "bundleIdentifier": "com.chanyunyuen.typingfighter",
+      "buildNumber": "1",
+      "appleTeamId": "VV9AQTZEBQ",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "zh-Hant",
+        "CFBundleLocalizations": [
+          "zh-Hant"
+        ]
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 150,
+          "backgroundColor": "#f4ecd8",
+          "dark": {
+            "backgroundColor": "#17150f",
+            "image": "./assets/splash.png"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

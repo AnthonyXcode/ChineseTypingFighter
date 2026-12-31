@@ -1,4 +1,4 @@
-"""Validate public/data/{chars,words,phrases}.json against the contract in src/types/data.ts."""
+"""Validate apps/web/public/data/{chars,words,phrases}.json against the contract in packages/engine/src/types/data.ts."""
 import json
 import re
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # noqa: E402
